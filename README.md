@@ -4,7 +4,7 @@
 Easy to use, minimal tool for syncing external files to older versions of ROBLOX.
 
 ## Who is this for?
-This if for people who:
+This is for people who:
 * Code in ROBLOX revivals like Hexagon without using the Script Editor built in.
 * Need a basic, fast, extensible tool for syncing lua scripts.
 * Team Create (scripts only) in old clients through VSCode LiveShare and other things.
