@@ -26,8 +26,8 @@ local data = {}
 local configuration = {}
 
 local compress = function(x)
-    --return LibDeflate:EncodeForPrint(LibDeflate:CompressDeflate(x))
-    return x
+    return LibDeflate:EncodeForPrint(LibDeflate:CompressDeflate(x))
+    --return x
 end
 local encrypt = function(x)
     if configuration.encryption.enabled == false then
@@ -78,6 +78,7 @@ local getScriptPath = function(pathToFile)
     local directory, _ = path.splitpath(pathToFile)
     directory = directory:gsub("" .. getBaseDirectory() .. "", "", 1)
     if directory == "" then
+        assert(configuration.map["empty"]:sub(#configuration.map["empty"], #configuration.map["empty"]) ~= "/", "maps cannot have trailing slashes (at empty)")
         return configuration.map["empty"]
     end
     segments = mysplit(directory, "\\")
@@ -87,8 +88,10 @@ local getScriptPath = function(pathToFile)
     end
     local result = ""
     for _, segment in pairs(segments) do
-        if configuration.map[segment] then
-            result = result .. configuration.map[segment] .. "/"
+        local mappedSegment = configuration.map[segment]
+        if mappedSegment then
+            assert(mappedSegment:sub(#mappedSegment, #mappedSegment) ~= "/", "maps cannot have trailing slashes")
+            result = result .. mappedSegment .. "/"
         else
             result = result .. segment .. "/"
         end
@@ -178,7 +181,7 @@ local function serve()
                 if not getConfiguration() then
                     response:statusCode(500)
                         :addHeader("Content-Type", "application/json")
-                        :write(compress(lunajson.encode({})))
+                        :write(encrypt(compress(lunajson.encode({}))))
                     return
                 end
                 local success, message = pcall(updateScripts)
@@ -197,13 +200,13 @@ local function serve()
                 if not getConfiguration() then -- DRYYYYYYYYYYYYYYYYYYYYYYYYYYYYY HELP MEEE
                     response:statusCode(500)
                         :addHeader("Content-Type", "application/json")
-                        :write(compress(lunajson.encode({})))
+                        :write(encrypt(compress(lunajson.encode({}))))
                     return
                 end
                 response:statusCode(200)
                     :addHeader("Content-Type", "application/json")
                     :write(lunajson.encode({
-                        version = "v2026.1222",
+                        version = "v2026.1222-patch1",
                         started = started,
                         encryption = configuration.encryption.enabled,
                         sample = encrypt("true")

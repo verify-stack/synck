@@ -7,11 +7,12 @@ local HttpService = game:GetService("HttpService")
 
 local aeslua = require(script.Parent:WaitForChild("aeslua"))
 local base64 = require(script.Parent:WaitForChild("base64"))
+local LibDeflate = require(script.Parent:WaitForChild("LibDeflate"))
 
 local toolbar = plugin:CreateToolbar("synck")
 local connect = toolbar:CreateButton("synck", "Connect/disconnect to a synck server.", "http://hexagon.pw/Thumbs/Asset.ashx?assetId=118860", "synck")
 local disconnect = false
-local version = "v2026.1222"
+local version = "v2026.1222-patch1"
 local baseURL = "http://localhost:80"
 local password = ""
 local syncEvery = 1
@@ -271,6 +272,7 @@ local function connectToServer()
         if stats.encryption then
             data = aeslua.decrypt(password, base64.decode(data), 32)
         end
+        data = LibDeflate:DecompressDeflate(LibDeflate:DecodeForPrint(data))
         if data then
             local data = HttpService:JSONDecode(data)
             local foundScripts = {}
