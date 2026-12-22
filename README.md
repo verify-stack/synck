@@ -18,7 +18,6 @@ Create a new project like so:
 To serve start with this:
 `synck serve project.json`
 
-> TOOLS AREN'T ADDED YET THIS IS VERY INCOMPLETE
 Whenever you have a setup with a program like `darklua`, you need an out folder. `synck` can do this easily, just configure `project.json`.
 ```json
 {
@@ -35,7 +34,7 @@ Whenever you have a setup with a program like `darklua`, you need an out folder.
     ],
     "encryption": {
         "enabled": false, // if enabled, AES-256 encryption is used
-        "password": "" // the password, duh
+        "password": "" // the password for encryption, duh
     }
 }
 ```
