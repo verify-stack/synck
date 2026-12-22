@@ -1,12 +1,13 @@
 # synck
 ![Lua](https://img.shields.io/badge/lua-%232C2D72.svg?logo=lua&logoColor=white)
+
 Easy to use, minimal tool for syncing external files to older versions of ROBLOX.
 
 ## Who is this for?
 This if for people who:
 * Code in ROBLOX revivals like Hexagon without using the Script Editor built in.
 * Need a basic, fast, extensible tool for syncing lua scripts.
-* Team Create (scripts only) through VSCode LiveShare and other things.
+* Team Create (scripts only) in old clients through VSCode LiveShare and other things.
 
 It's a very niche use case, use ROJO otherwise as it has a lot more support for said things. It does not have model support and is not in standard with ROJO.
 
@@ -30,7 +31,11 @@ Whenever you have a setup with a program like `darklua`, you need an out folder.
     "source": "out",
     "tools": [
         "darklua process src [source]" // darklua is called from the working directory of synck. [source] is just the source field.
-    ]
+    ],
+    "encryption": {
+        "enabled": false, // if enabled, AES-256 encryption is used
+        "password": "" // the password, duh
+    }
 }
 ```
 Now before the data gets updated and served, darklua runs. Note you can't do modules like in ROJO where you do `/name/init.lua` and `synck` only checks for `.lua` files, `.luau` may be supported in the future.

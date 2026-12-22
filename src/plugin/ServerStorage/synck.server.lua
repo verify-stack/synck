@@ -1,7 +1,7 @@
 -- synck, synck your projects!
 -- CLEAN THIS CODE UP PLEASE
 -- by mike
--- v2026.1221
+-- v2026.1222
 
 local HttpService = game:GetService("HttpService")
 

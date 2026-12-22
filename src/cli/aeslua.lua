@@ -6,6 +6,7 @@ local bit=_W(function(_ENV, ...)
 	To do this we add checks for overflows: (x > 2^31 ? x - 2 ^ 32 : x)
 	These are written in long form because no constant folding.
 ]]
+local bit = require("bit")
 
 local floor = math.floor
 
@@ -335,15 +336,15 @@ local function increment(data)
 end
 
 -- Called every encryption cycle
-local push, pull, time = os.queueEvent, coroutine.yield, os.time
-local oldTime = time()
+-- local push, pull, time = os.queueEvent, coroutine.yield, os.time
+-- local oldTime = time()
 local function sleepCheckIn()
-    local newTime = time()
-    if newTime - oldTime >= 0.03 then -- (0.020 * 1.5)
-        oldTime = newTime
-        push("sleep")
-        pull("sleep")
-    end
+    -- local newTime = time()
+    -- if newTime - oldTime >= 0.03 then -- (0.020 * 1.5)
+    --     oldTime = newTime
+    --     push("sleep")
+    --     pull("sleep")
+    -- end
 end
 
 local function getRandomData(bytes)

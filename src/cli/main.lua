@@ -1,3 +1,7 @@
+-- put everything in one script! (trademarked)
+-- by mike
+-- v2026.1222
+
 local argparse = require("argparse")
 local pegasus = require("pegasus.init")
 local router = require("pegasus.plugins.router")
@@ -8,6 +12,7 @@ local dir = require("pl.dir")
 local app = require("pl.app")
 local path = require("pl.path")
 local socket = require("socket")
+local aeslua = require("aeslua")
 
 local parser = argparse("synck", "Sync lua files to ROBLOX studio.")
 parser:command_target("command")
@@ -24,7 +29,11 @@ local compress = function(x)
     return x
 end
 local encrypt = function(x)
-    
+    if configuration.encryption.enabled == false then
+        return x
+    end
+
+    return aeslua.encrypt(configuration.encryption.password, x, 32)
 end
 local getBaseDirectory = function()
     local directory, _ = path.splitpath(arguments.project)
@@ -131,12 +140,12 @@ local function getConfiguration()
         return
     end
     file:close()
-    if not ensureStructure(configuration, {"tools", "source", "map"}) then
+    if not ensureStructure(configuration, {"tools", "source", "map", "encryption"}) then
         print("fatal: project.json does not have proper fields")
         return
     end
-    if not ensureStructure(configuration, {"tools", "source", "map"}) then
-        print("fatal: project.json does not have proper fields")
+    if not ensureStructure(configuration.encryption, {"enabled", "password"}) then
+        print("fatal: project.json does not have proper fields for encryption")
         return
     end
     if not configuration.map.empty then
@@ -167,7 +176,7 @@ local function serve()
             GET = function(request, response)
                 if not getConfiguration() then
                     response:statusCode(500)
-                        :addHeader("Content-Type", "application/json") -- octet-stream
+                        :addHeader("Content-Type", "application/json")
                         :write(compress(lunajson.encode({})))
                     return
                 end
@@ -177,21 +186,27 @@ local function serve()
                     data = {}
                 end
                 response:statusCode(200)
-                        :addHeader("Content-Type", "application/json") -- octet-stream
-                        :write(compress(lunajson.encode(data)))
+                        :addHeader("Content-Type", "application/json")
+                        :write(encrypt(compress(lunajson.encode(data))))
             end,
         },
 
         ["/stats"] = {
             GET = function(request, response)
-                response:statusCode(200)
+                if not getConfiguration() then -- DRYYYYYYYYYYYYYYYYYYYYYYYYYYYYY HELP MEEE
+                    response:statusCode(500)
                         :addHeader("Content-Type", "application/json")
-                        :write(lunajson.encode({
-                            version = "v2026.1222",
-                            started = started,
-                            encryption = "none",
-                            sample = encrypt("true")
-                        }))
+                        :write(compress(lunajson.encode({})))
+                    return
+                end
+                response:statusCode(200)
+                    :addHeader("Content-Type", "application/json")
+                    :write(lunajson.encode({
+                        version = "v2026.1222",
+                        started = started,
+                        encryption = configuration.encryption.enabled,
+                        sample = encrypt("true")
+                    }))
             end,
         }
     }
@@ -237,7 +252,11 @@ local function newProject()
             empty = "Workspace"
         },
         source = "src",
-        tools = {""}
+        tools = {""},
+        encryption = {
+            enabled = false,
+            password = ""
+        }
     }))
     file:close()
 

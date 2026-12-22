@@ -1,3 +1,3 @@
 
 # synck plugin
-To serve in your game do `
+To serve in your game do `synck serve project.json`.
