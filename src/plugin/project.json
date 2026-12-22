@@ -1,0 +1,12 @@
+{
+    "map": {
+        "Common": "ReplicatedStorage",
+        "Server": "ServerScriptStorage",
+        "StarterGui": "StarterGui",
+        "Empty": "Workspace"
+    },
+    "source": "out",
+    "tools": [
+        "darklua process src [source]"
+    ]
+}
