@@ -1,4 +1,5 @@
 # synck
+![Lua](https://img.shields.io/badge/lua-%232C2D72.svg?logo=lua&logoColor=white)
 Easy to use, minimal tool for syncing external files to older versions of ROBLOX.
 
 ## Who is this for?
@@ -16,6 +17,7 @@ Create a new project like so:
 To serve start with this:
 `synck serve project.json`
 
+> TOOLS AREN'T ADDED YET THIS IS VERY INCOMPLETE
 Whenever you have a setup with a program like `darklua`, you need an out folder. `synck` can do this easily, just configure `project.json`.
 ```json
 {
