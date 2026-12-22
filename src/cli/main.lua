@@ -20,6 +20,7 @@ local parser = argparse("synck", "Sync lua files to ROBLOX studio.")
 parser:command_target("command")
 local serveCommand = parser:command("serve", "Serve a project.")
 serveCommand:argument("project", "Location of project.json.")
+local newProjectCommand = parser:command("new:project", "Create a new project.")
 local arguments = parser:parse()
 
 local data = {}
@@ -32,7 +33,7 @@ end
 local getBaseDirectory = function()
     local directory, _ = path.splitpath(arguments.project)
     local useLocalDirectory = directory == ""
-    directory = useLocalDirectory == "" and path.currentdir() or directory
+    directory = useLocalDirectory and path.currentdir() or directory
     directory = directory .. "/" .. configuration.source
     if not useLocalDirectory then
         directory = path.normpath(path.join(path.currentdir(), directory))
@@ -71,7 +72,7 @@ local getScriptPath = function(pathToFile)
     local directory, _ = path.splitpath(pathToFile)
     directory = directory:gsub("" .. getBaseDirectory() .. "", "", 1)
     if directory == "" then
-        return configuration.map["Empty"]
+        return configuration.map["empty"]
     end
     segments = mysplit(directory, "\\")
     if #segments == 0 then
@@ -99,8 +100,13 @@ local ensureStructure = function(tbl, fields)
 end
 
 local function updateScripts()
-    local files = getAllFiles()
     local startTime = os.clock()
+    for _, tool in pairs(configuration.tools) do
+        tool = tool:gsub("%[source%]", configuration.source)
+        os.execute(tool)
+    end
+
+    local files = getAllFiles()
     data = {}
     for _, fileName in pairs(files) do
         -- print("syncing " .. fileName)
@@ -114,7 +120,7 @@ local function updateScripts()
         file:close()
     end
 
-    print("synced scripts, took " .. tostring(os.clock() - startTime) .. "s")
+    print("synced scripts at " .. os.date() .. ", took " .. tostring(os.clock() - startTime) .. "s")
 end
 
 local function getConfiguration()
@@ -133,10 +139,22 @@ local function getConfiguration()
         print("fatal: project.json does not have proper fields")
         return
     end
+    if not ensureStructure(configuration, {"tools", "source", "map"}) then
+        print("fatal: project.json does not have proper fields")
+        return
+    end
+    if not configuration.map.empty then
+        print("fatal: your empty map in project.json does not exist. try setting the field empty to Workspace")
+        return
+    end
+
+    return true
 end
 
 local function serve()
-    getConfiguration()
+    if not getConfiguration() then
+        return
+    end
     local started = os.time()
     local routes = {
         ["/"] = {
@@ -151,8 +169,17 @@ local function serve()
 
         ["/data"] = {
             GET = function(request, response)
-                getConfiguration()
-                updateScripts()
+                if not getConfiguration() then
+                    response:statusCode(500)
+                        :addHeader("Content-Type", "application/json") -- octet-stream
+                        :write(compress(lunajson.encode({})))
+                    return
+                end
+                local success, message = pcall(updateScripts)
+                if not success then
+                    print("error: unable to serve data due to " .. message)
+                    data = {}
+                end
                 response:statusCode(200)
                         :addHeader("Content-Type", "application/json") -- octet-stream
                         :write(compress(lunajson.encode(data)))
@@ -164,7 +191,7 @@ local function serve()
                 response:statusCode(200)
                         :addHeader("Content-Type", "application/json")
                         :write(lunajson.encode({
-                            version = "v2026.1221",
+                            version = "v2026.1222",
                             started = started,
                             encryption = "none"
                         }))
@@ -202,6 +229,44 @@ local function serve()
     end
 end
 
+local function newProject()
+    local file = io.open("project.json", "w")
+    if not file then
+        print("fatal: unable to make project due to project.json failing to open")
+    end
+    file:write(lunajson.encode({
+        map = {
+            Server = "ServerScriptService",
+            empty = "Workspace"
+        },
+        source = "src",
+        tools = {""}
+    }))
+    file:close()
+
+    local success, message = path.mkdir("src")
+    if not success then
+        print("fatal: unable to make project (src folder) due to " .. message)
+        return
+    end
+    success, message = path.mkdir("src/Server")
+    if not success then
+        print("fatal: unable to make project (src/Server folder) due to " .. message)
+        return
+    end
+    file = io.open("src/Server/Hello.lua", "w")
+    if not file then
+        print("fatal: unable to make project due to Hello.lua example failing to open")
+        return
+    end
+    file:write("print(\"Hello synck!\")")
+    file:close()
+
+    print("successfully created the project! to serve, run \"synck serve project.json\"")
+end
+
 if arguments.serve then
     serve()
+elseif arguments["new:project"] then
+    newProject()
 end

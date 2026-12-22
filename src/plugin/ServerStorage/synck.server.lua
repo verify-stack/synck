@@ -8,7 +8,7 @@ local HttpService = game:GetService("HttpService")
 local toolbar = plugin:CreateToolbar("synck")
 local connect = toolbar:CreateButton("synck", "Connect/disconnect to a synck server.", "http://hexagon.pw/Thumbs/Asset.ashx?assetId=118860", "synck")
 local disconnect = false
-local version = "v2026.1221"
+local version = "v2026.1222"
 local baseURL = "http://localhost:80"
 local connected = false
 local scriptPool = {}
