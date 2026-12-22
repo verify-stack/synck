@@ -1,10 +1,3 @@
--- Get the folder where synck.exe (or main.lua) is located
-local exe_dir = (arg[0] or ""):match("^(.*[\\/])") or ".\\"
-
--- Tell Lua to always search the executable's own folder for .dll files
-package.cpath = exe_dir .. "?.dll;" .. exe_dir .. "?51.dll;" .. package.cpath
-package.path  = exe_dir .. "?.lua;" .. exe_dir .. "?\\init.lua;" .. package.path
-
 local argparse = require("argparse")
 local pegasus = require("pegasus.init")
 local router = require("pegasus.plugins.router")
@@ -29,6 +22,9 @@ local configuration = {}
 local compress = function(x)
     --return LibDeflate:EncodeForPrint(LibDeflate:CompressDeflate(x))
     return x
+end
+local encrypt = function(x)
+    
 end
 local getBaseDirectory = function()
     local directory, _ = path.splitpath(arguments.project)
@@ -193,7 +189,8 @@ local function serve()
                         :write(lunajson.encode({
                             version = "v2026.1222",
                             started = started,
-                            encryption = "none"
+                            encryption = "none",
+                            sample = encrypt("true")
                         }))
             end,
         }
