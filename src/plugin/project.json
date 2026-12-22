@@ -1,12 +1,12 @@
 {
     "map": {
-        "Common": "ReplicatedStorage",
-        "Server": "ServerScriptStorage",
-        "StarterGui": "StarterGui",
-        "Empty": "Workspace"
+        "synck": "ServerStorage/synck",
+        "empty": "Workspace"
     },
-    "source": "out",
-    "tools": [
-        "darklua process src [source]"
-    ]
+    "source": "src",
+    "tools": [],
+    "encryption": {
+        "enabled": false,
+        "password": ""
+    }
 }

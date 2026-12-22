@@ -3,10 +3,12 @@
         "Common": "ReplicatedStorage",
         "Server": "ServerScriptService",
         "StarterGui": "StarterGui",
-        "Empty": "Workspace"
+        "empty": "Workspace"
     },
     "source": "out",
-    "tools": [
-        "darklua process src [source]"
-    ]
+    "tools": [],
+    "encryption": {
+        "enabled": true,
+        "password": "hi"
+    }
 }

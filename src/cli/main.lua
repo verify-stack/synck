@@ -13,6 +13,7 @@ local app = require("pl.app")
 local path = require("pl.path")
 local socket = require("socket")
 local aeslua = require("aeslua")
+local base64 = require("base64")
 
 local parser = argparse("synck", "Sync lua files to ROBLOX studio.")
 parser:command_target("command")
@@ -33,7 +34,7 @@ local encrypt = function(x)
         return x
     end
 
-    return aeslua.encrypt(configuration.encryption.password, x, 32)
+    return base64.encode(aeslua.encrypt(configuration.encryption.password, x, 32))
 end
 local getBaseDirectory = function()
     local directory, _ = path.splitpath(arguments.project)
@@ -220,7 +221,7 @@ local function serve()
         }
     })
 
-    print("Press CTRL+C two times to quit.")
+    print("press CTRL+C two times to quit")
     local handler = pegasusHandler:new(function ()
         return false
     end, server.location, server.plugins, server.log) -- taken from pegasus
